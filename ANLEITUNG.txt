@@ -1,0 +1,42 @@
+Rechentrainer FOS – als App aufs Handy bringen (GitHub Pages, kostenlos)
+=========================================================================
+
+Einmalig, etwa 10 Minuten:
+
+1. Konto anlegen
+   Auf https://github.com kostenlos registrieren (falls noch kein Konto vorhanden).
+
+2. Neues Repository anlegen
+   Oben rechts auf „+“ → „New repository“.
+   Name: rechentrainer · Sichtbarkeit: Public · „Create repository“.
+
+3. Dateien hochladen
+   Auf der neuen Seite auf „uploading an existing file“ klicken
+   (oder „Add file“ → „Upload files“).
+   Diese ZIP-Datei entpacken und ALLE Dateien und den Ordner „lib“ aus dem entpackten
+   Ordner in das Fenster ziehen (nicht den Ordner selbst, sondern seinen Inhalt).
+   Unten auf „Commit changes“ klicken.
+
+4. Veröffentlichen
+   „Settings“ → links „Pages“ → bei „Source“: „Deploy from a branch“,
+   Branch „main“, Ordner „/ (root)“ → „Save“.
+   Nach 1–2 Minuten erscheint oben die Adresse, z. B.
+   https://IHR-BENUTZERNAME.github.io/rechentrainer/
+
+5. Aufs Handy legen
+   Adresse auf dem Handy öffnen.
+   iPhone (Safari): Teilen-Symbol → „Zum Home-Bildschirm“.
+   Android (Chrome): Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
+   Danach startet die App mit eigenem Icon im Vollbild und funktioniert nach dem
+   ersten Öffnen auch ohne Internet.
+
+An die Klasse weitergeben: einfach die Adresse oder einen QR-Code dazu verteilen.
+Keine Anmeldung nötig.
+
+Aktualisieren: Eine neue index.html genauso hochladen („Add file“ → „Upload files“),
+die alte wird ersetzt. Auf den Handys erscheint die neue Version beim nächsten Öffnen
+mit Internet.
+
+Datenschutz: Die App lädt nichts von fremden Servern (Schriften und Formeldarstellung
+sind enthalten) und sendet keine Daten. Der Lernfortschritt wird nur im Browser des
+jeweiligen Handys gespeichert.
