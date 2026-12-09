@@ -71,7 +71,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .task .katex-display{margin:0;text-align:left}.task .katex-display>.katex,.steps .katex-display>.katex{text-align:left}
 .ansrow{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--keyb);border-radius:12px;padding:4px 10px;font-size:20px}
 .ansrow:focus-within{border-color:var(--blue)}
-.ansrow input{flex:1;border:0;background:transparent;color:var(--ink);font:500 22px/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 2px;min-height:48px;outline:none;caret-color:var(--blue)}
+.ansrow textarea{flex:1;border:0;background:transparent;color:var(--ink);font:500 21px/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 2px;min-height:48px;outline:none;caret-color:var(--blue);resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;width:100%;display:block}
+.ansrow{align-items:flex-start}.ansrow #pre,.ansrow #suf{padding-top:12px}
+@media(max-width:600px){.task{font-size:20px}.work{font-size:17px!important}.work .ln.first{font-size:18px!important}}
 #pre,#suf{color:var(--ink);white-space:nowrap;font-size:21px}#pre .lset{font-family:"Times New Roman",serif}
 .preview{min-height:34px;color:var(--muted);font-size:17px;padding:6px 2px 0;overflow-x:auto}
 .preview small{font-size:14px}
@@ -96,7 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :root .lvbtns button.on{color:light-dark(#fff,#0d1220)}
 .lvbtns button.cur{outline:3px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:1px}
 .work{margin:10px 0 6px;padding:6px 0 2px;overflow-x:auto}
-.work{font-size:20px}.work .ln{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;padding:5px 0}.work .ln.first{font-size:22px}.work .op{margin-left:18px;padding-left:10px;border-left:2px solid var(--ink);color:var(--blue);white-space:nowrap}.work .katex-display{margin:0;text-align:left}.work .katex-display>.katex{text-align:left}
+.work{font-size:20px}.work .ln{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;padding:5px 0;overflow-x:auto}.work .ln.first{font-size:22px}.work .op{margin-left:18px;padding-left:10px;border-left:2px solid var(--ink);color:var(--blue);white-space:nowrap}.work .katex-display{margin:0;text-align:left}.work .katex-display>.katex{text-align:left}
 [hidden]{display:none!important}
 .ansrow.longpre{flex-wrap:wrap}.ansrow.longpre #pre{flex-basis:100%;padding-top:8px;overflow-x:auto}
 .work .ln.first{font-size:22px}
@@ -121,7 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="work" id="work" hidden></div>
     <div class="ask" id="ask" hidden></div>
     <div class="choice" id="choice" hidden></div>
-    <label class="ansrow" for="ans" id="ansrow"><span id="pre"></span><input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Deine Antwort"><span id="suf"></span></label>
+    <label class="ansrow" for="ans" id="ansrow"><span id="pre"></span><textarea id="ans" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Deine Antwort"></textarea><span id="suf"></span></label>
     <div class="preview" id="preview" aria-live="off"></div>
     <div class="fb" id="fb" role="status"></div>
     <div class="actions">
@@ -1181,7 +1183,7 @@ $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(v==='left'){const p=Math.max(0,s-1);inp.setSelectionRange(p,p)}
   else if(v==='right'){const p=Math.min(inp.value.length,en+1);inp.setSelectionRange(p,p)}
   else inp.setRangeText(v,s,en,'end');
-  inp.focus({preventScroll:true});supify();onInput()});
+  inp.focus({preventScroll:true});supify();grow();onInput();ensureVisible()});
 const coarse=matchMedia('(pointer:coarse)').matches;let nativeKbd=!coarse;
 function setKbd(){inp.inputMode=nativeKbd?'text':'none';$('pad').classList.toggle('off',coarse&&nativeKbd);$('kbd').textContent=nativeKbd?'Nur Mathe-Tastatur verwenden':'Handy-Tastatur verwenden';$('kbd').hidden=!coarse}
 $('kbd').addEventListener('click',()=>{nativeKbd=!nativeKbd;setKbd();inp.blur();setTimeout(()=>inp.focus(),50)});setKbd();
@@ -1195,7 +1197,7 @@ function next(){const id=pickTopic();lastTopic=id;const s=st.topics[id];
   const multi=!!task.session||task.parts.length>1;
   sess=task.session?sessionStart(task):null;
   hist=sess?sess.lines:[{t:task.tex,op:''}];
-  $('task').hidden=multi;if(!multi)K($('task'),task.tex,true);
+  $('task').hidden=multi;if(!multi){K($('task'),task.tex,true);fit($('task'))}
   const pv=task.vars.find(v=>v!=='x');const pk=$('parkey');pk.textContent=pv||'a';pk.disabled=!pv;
   $('steps').hidden=true;$('sol').hidden=true;$('skip').hidden=false;$('go').textContent='Prüfen';
   fb('', '');loadPart();meter();
@@ -1211,13 +1213,18 @@ function loadPart(){tries=0;choiceSel=null;
   const isChoice=part.kind==='choice';$('choice').hidden=!isChoice;$('ansrow').hidden=isChoice;$('pad').classList.toggle('off',isChoice||(coarse&&nativeKbd));
   if(isChoice){$('choice').innerHTML=part.options.map(o=>`<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
   const pre=part.kind==='op'?'\\big|':part.prefix||'';$('ansrow').classList.toggle('longpre',pre.replace(/\\[a-z]+|[{} ]/g,'').length>12);if(/^\\mathbb\{L\}/.test(pre)){$('pre').innerHTML='<b class="lset">𝕃</b> = {'}else K($('pre'),pre,false);if(part.suffix==='\\}')$('suf').textContent='}';else K($('suf'),part.suffix||'',false);
-  inp.value='';inp.placeholder=part.kind==='op'?'z. B. −7 oder :3':part.kind==='line'?'neue Zeile, z. B. 90 = 9x':part.kind==='sol'?'z. B. 2; −3':part.kind==='ineq'?'z. B. x < 3':'';
-  $('preview').textContent='';
+  inp.value='';grow();inp.placeholder=part.kind==='op'?'z. B. −7 oder :3':part.kind==='line'?'neue Zeile, z. B. 90 = 9x':part.kind==='sol'?'z. B. 2; −3':part.kind==='ineq'?'z. B. x < 3':'';
+  $('preview').textContent='';requestAnimationFrame(()=>{fit($('pre'),14);grow();if(pIdx>0||sess&&sess.lines.length>1)ensureVisible()});
   if(!coarse&&!isChoice)inp.focus({preventScroll:true});
 }
 function splitTexRel(t){let d=0;for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='{')d++;else if(ch==='}')d--;else if(d===0){for(const r of [' = ',' < ',' > ',' \\le ',' \\ge ']){if(t.startsWith(r,i))return[t.slice(0,i),r.trim(),t.slice(i+r.length)]}}}return null}
+function fit(el,min=13){if(!el||el.hidden)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);let n=0;while(el.scrollWidth>el.clientWidth+1&&fs>min&&n++<20){fs-=1;el.style.fontSize=fs+'px'}}
+function fitAll(){fit($('task'));for(const l of $('work').children)fit(l,12);fit($('pre'),14)}
+addEventListener('resize',fitAll);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+function grow(){inp.style.height='auto';inp.style.height=Math.max(48,inp.scrollHeight)+'px'}
+function ensureVisible(){const pad=$('pad');if(pad.classList.contains('off')||getComputedStyle(pad).position!=='sticky')return;const r=$('ansrow').getBoundingClientRect(),pt=pad.getBoundingClientRect().top;const fbB=$('fb').getBoundingClientRect().bottom;const want=Math.min(fbB,r.bottom+60);if(r.bottom>pt-8||want>pt){window.scrollBy({top:Math.min(want,r.top+pt)-pt+12,behavior:'smooth'})}else if(r.top<0)window.scrollBy({top:r.top-80,behavior:'smooth'})}
 function renderWork(){const w=$('work');w.innerHTML='';hist.forEach((l,i)=>{const d=document.createElement('div');d.className='ln'+(i===0?' first':'');const m=document.createElement('span');m.className='m';K(m,'\\displaystyle '+l.t,false);d.appendChild(m);
-  if(l.op){const o=document.createElement('span');o.className='op';K(o,l.op,false);d.appendChild(o)}w.appendChild(d)})}
+  if(l.op){const o=document.createElement('span');o.className='op';K(o,l.op,false);d.appendChild(o)}w.appendChild(d)});for(const l of w.children)fit(l,12)}
 $('choice').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||done)return;choiceSel=b.dataset.o;for(const x of $('choice').children)x.classList.toggle('sel',x===b);act()});
 
 function meter(){const s=st.topics[task.topic];
@@ -1233,13 +1240,13 @@ function onInput(){const v=inp.value.trim(),pv=$('preview');if(!v||done||!part){
     else if(part.kind==='line'||part.kind==='ineq'){const sp=splitRel(v);tex=sp?tx(parse(sp.L||'?'))+' '+relTex(sp.rel)+' '+(sp.R?tx(parse(sp.R)):''):tx(parse(v))}
     else if(part.kind==='op'){const s=v.replace(/^[|]/,'').trim();const m=s.match(/^([:·*/+\-−])(.*)$/);tex=m?(m[1]===':'||m[1]==='/'?':':m[1]==='·'||m[1]==='*'?'\\cdot ':m[1]==='+'?'+':'-')+' '+(m[2]?tx(parse(m[2])):''):tx(parse(s))}
     else tex=tx(parse(v.replace(/^.*=/,'')));
-    pv.innerHTML='<small>Gelesen als:</small> ';const sp=document.createElement('span');K(sp,'\\displaystyle '+tex,false);pv.appendChild(sp)}
+    pv.innerHTML='<small>Gelesen als:</small> ';const sp=document.createElement('span');K(sp,'\\displaystyle '+tex,false);pv.appendChild(sp);fit(pv,12)}
   catch(e){pv.innerHTML='<small>…</small>'}}
 function supify(){const v=inp.value,pos=inp.selectionStart??v.length;const f=s=>s.replace(/\^(-?)(\d)/g,(m,mi,d)=>(mi?'⁻':'')+SUP[+d]);const a=f(v.slice(0,pos)),c=f(v.slice(pos));if(a+c!==v){inp.value=a+c;inp.setSelectionRange(a.length,a.length)}}
-inp.addEventListener('input',()=>{supify();onInput()});
+inp.addEventListener('input',()=>{supify();grow();onInput();ensureVisible()});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act()}});
 
-function fb(cls,html){const f=$('fb');f.className='fb '+cls;f.innerHTML=html}
+function fb(cls,html){const f=$('fb');f.className='fb '+cls;f.innerHTML=html;if(html)requestAnimationFrame(ensureVisible)}
 function shake(){const r=$('ansrow');r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake')}
 function act(){if(done){next();return}if(!part)return;
   let r,opChosen=null;
